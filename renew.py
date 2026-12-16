@@ -5,21 +5,22 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(headless=True)
         pg=await b.new_page()
-        await pg.goto("https://panel.enzonic.com/login", wait_until="networkidle")
-        # fill login if needed
+        pg.set_default_timeout(60000)
+        await pg.goto("https://panel.enzonic.com/login", wait_until="domcontentloaded", timeout=60000)
+        await pg.wait_for_timeout(3000)
         if await pg.locator('input[type="email"], input[name="email"]').count():
             await pg.locator('input[type="email"], input[name="email"]').first.fill(email)
             await pg.locator('input[type="password"]').first.fill(pwd)
             await pg.locator('button[type="submit"]').first.click()
-            await pg.wait_for_load_state("networkidle")
-        await pg.goto("https://panel.enzonic.com/s/06b193ca", wait_until="networkidle")
-        await pg.wait_for_timeout(3000)
+            await pg.wait_for_timeout(5000)
+        await pg.goto("https://panel.enzonic.com/s/06b193ca", wait_until="domcontentloaded", timeout=60000)
+        await pg.wait_for_timeout(5000)
         for text in ["保持唤醒","Keep online","Keep Online"]:
             loc=pg.get_by_text(text, exact=False)
             if await loc.count():
                 await loc.first.click(); print("clicked",text); break
         else:
-            print("button not found, maybe sleeping, try start")
+            print("button not found, try start")
             for text in ["启动","Start"]:
                 loc=pg.get_by_text(text, exact=False)
                 if await loc.count():
