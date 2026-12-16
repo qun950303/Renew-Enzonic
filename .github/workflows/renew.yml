@@ -10,8 +10,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install playwright && playwright install --with-deps chromium
       - run: python renew.py
         env:
-          EMAIL: ${{ secrets.EMAIL }}
-          PASSWORD: ${{ secrets.PASSWORD }}
+          ENZONIC_API_KEY: ${{ secrets.ENZONIC_API_KEY }}
