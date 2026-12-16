@@ -1,0 +1,17 @@
+name: Enzonic Renew
+on:
+  schedule:
+    - cron: '0 2 */3 * *'
+  workflow_dispatch:
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python renew.py
+        env:
+          EMAIL: ${{ secrets.EMAIL }}
+          PASSWORD: ${{ secrets.PASSWORD }}
