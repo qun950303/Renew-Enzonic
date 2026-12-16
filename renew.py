@@ -5,19 +5,14 @@ def req(method,path,data=None):
     r=urllib.request.Request(base+path,method=method,data=json.dumps(data).encode() if data else None,headers={"Authorization":f"Bearer {key}","Content-Type":"application/json","Accept":"application/json","User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"})
     try:
         with urllib.request.urlopen(r,timeout=30) as resp:
-            body=resp.read().decode(); print(method,path,resp.status,body[:1000]); return resp.status,body
+            body=resp.read().decode(); print(method,path,resp.status,body[:1500]); return body
     except Exception as e:
         print(method,path,"error",e)
-        if hasattr(e,'read'): print(e.read().decode()[:1000])
-        return None,None
-# list servers
+        if hasattr(e,'read'): print(e.read().decode()[:1500])
 req("GET","/")
-req("GET","/servers")
-# try keep-alive endpoints for server 06b193ca
-for path,data in [
- ("/servers/06b193ca/power",{"signal":"keep-alive"}),
- ("/servers/06b193ca/keep-alive",{}),
- ("/servers/06b193ca/keepalive",{}),
- ("/servers/06b193ca/wake",{}),
-]:
-    req("POST",path,data)
+# try power signals
+for sig in ["start"]:
+    req("POST","/servers/06b193ca/power",{"signal":sig})
+# try other endpoints
+for p in ["/servers/06b193ca","/servers/06b193ca/resources","/account","/account/activity"]:
+    req("GET",p)
